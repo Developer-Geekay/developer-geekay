@@ -33,9 +33,13 @@ These are one run each on a small set. They show direction, not precise accuracy
 - **Invented arguments:** asked only to "send a message", the model filled in placeholders. The gate must reject calls whose values the user never said.
 - **Names** ("Arun" heard as "Aaron"): match against real contacts and confirm.
 
-## Proposed change to the plan (needs your agreement)
+## Decision: audio goes straight to the model
 
-Send audio straight to Gemma 4 for model requests, instead of transcribing first. It was as accurate as typed text and removes a component. A recogniser is then needed only if we want instant fixed commands or live captions; we decide that in phase 1 using real recordings.
+Agreed on 2026-12-24 and written into the plan. Consequences:
+
+- No transcript, so no text matching before the model. The "parse times in the matcher" fix above becomes a check on the model's output: the tool asks for the time or duration in the words the user used, code converts it, and the agent reads it back. Not yet built or measured.
+- The policy gate cannot compare a call's values with what was said as text. It confirms by reading them back.
+- The speech recogniser is dropped. The speech library stays for spoken replies and, later, the wake word.
 
 ## Licence points, relevant only if this ships
 

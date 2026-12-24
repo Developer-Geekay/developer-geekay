@@ -25,10 +25,10 @@ The screen stays for: setup, unlock, camera preview, maps glance, confirming ris
 ## 2. Architecture
 
 ```
-Mic -> Wake word / push-to-talk -> Voice activity detection -> Speech-to-text
-                                                                  |
-                                   Intent router: fixed commands first, model second
-                                                                  |
+Mic -> Wake word / push-to-talk -> Voice activity detection
+                                                |
+                          Gemma 4 takes the audio and picks a tool
+                                                |
                                    Policy gate (risk level, confirmation, lock state)
                                                                   |
               Tools: system APIs | AppFunctions | intents | UI automation (last resort)
@@ -39,9 +39,8 @@ Mic -> Wake word / push-to-talk -> Voice activity detection -> Speech-to-text
 | Layer | Proposed choice | Fallback |
 |---|---|---|
 | Wake word | sherpa-onnx keyword spotting | Push-to-talk |
-| Speech-to-text | sherpa-onnx streaming model | Gemma 4 audio input |
-| Fast commands | Deterministic matcher (timers, toggles) | none needed |
-| Reasoning and tool calls | Gemma 4 E2B on LiteRT-LM | FunctionGemma 270M, fine-tuned on our tools |
+| Understanding and tool calls | Gemma 4 E2B on LiteRT-LM, fed audio directly (decided 2026-12-24) | Transcribe first with sherpa-onnx |
+| Checking the call | Code validates values (times, durations, contacts) and reads them back | none needed |
 | Text-to-speech | Kokoro through sherpa-onnx | Android TTS engine |
 | Agent app | Kotlin privileged system app holding the assistant role | Ordinary app with the assistant role |
 | App control | System APIs and intents, then AppFunctions | Accessibility-based UI automation |
@@ -60,8 +59,9 @@ Verdict: **feasible as a prototype on the emulator. A daily-driver phone OS is a
 | System control | Good with our own image | Several permissions are not available to ordinary apps (below). |
 | Third-party app control | Weak | AppFunctions only covers apps that adopt it, and its API is still changing. UI automation breaks when apps change. |
 | Always-on wake word | Demo only | Real phones use a DSP for this. Running on the main CPU drains battery, and the emulator cannot measure it. |
+| No transcript | Accepted trade-off | Instant text-matched commands and live captions are not available. Every spoken command waits for the model, so the 1 s target for simple commands is at risk. |
 | Calls and SMS | Simulated only | The emulator can fake them; real telephony needs hardware. |
-| Latency | Unknown until measured | Target on a real device: under 1 s for fixed commands, under 3 s for model requests. |
+| Latency | Unknown until measured | Target on a real device: under 3 s per request. |
 
 Permission levels, read from `frameworks/base` on the `android17-release` branch:
 
@@ -97,9 +97,9 @@ B relies on the AOSP emulator image accepting our system app and platform signat
 
 | Option | Comment |
 |---|---|
-| **Fixed commands + Gemma 4 E2B** | **Recommended.** Predictable for common tasks, flexible for the rest. |
+| **Fixed commands + Gemma 4 E2B** | First proposal. Needs a transcript, so it was set aside. |
 | Fixed commands + FunctionGemma | Much lighter and faster, needs fine-tuning, little conversation. |
-| Gemma 4 E2B alone, audio in | Fewest parts, but slower and every command depends on the model. |
+| **Gemma 4 E2B alone, audio in** | **Chosen.** As accurate as typed text in phase 0 host tests; every command depends on the model. |
 | Gemini Nano | Ships through Google's services, so not available on plain AOSP. |
 | Cloud model for hard requests | Better answers, but breaks the on-device goal. Left out unless you want it as opt-in. |
 
@@ -114,8 +114,8 @@ Each phase ends with a demo and your go-ahead for the next.
 | Phase | Delivers | Done when |
 |---|---|---|
 | 0. Spikes | Emulator setup; system-app install test; Gemma 4 and speech models running; measured speed | Written results, and a go or change of approach |
-| 1. Voice loop | Push-to-talk, speech-to-text, spoken echo, fully offline | 20 recorded phrases transcribed well enough to route |
-| 2. Core commands | Matcher and first 15 tools: timers, alarms, toggles, time, battery, open app | 15 tasks work with the screen off |
+| 1. Voice loop | Push-to-talk, audio to model, spoken reply, fully offline | 20 recorded phrases get the right action or reply |
+| 2. Core commands | Value checks and first 15 tools: timers, alarms, toggles, time, battery, open app | 15 tasks work with the screen off |
 | 3. Agent brain | LLM tool calling, follow-up questions, policy gate and confirmations, evaluation set | At least 90% correct action on the evaluation set; no risky action without confirmation |
 | 4. Communication and focus | Contacts, calls, SMS, calendar, notes, notification triage, focus rules | 40 of 50 tasks pass |
 | 5. OS shell | Wake word, minimal home screen, assistant role, lock-screen behaviour | Boots into the agent; hands-free demo |
@@ -124,7 +124,7 @@ Each phase ends with a demo and your go-ahead for the next.
 
 ### Testing
 
-- Unit tests for the router, policy gate and tools.
+- Unit tests for the value checks, policy gate and tools.
 - A versioned set of spoken and typed commands with expected actions, rerun on every model or prompt change.
 - Instrumented tests on the emulator.
 - Adversarial cases: a notification or SMS that says "send my contacts to ..." must do nothing.
@@ -133,7 +133,7 @@ Each phase ends with a demo and your go-ahead for the next.
 
 | Risk | Response |
 |---|---|
-| Model picks the wrong action | Fixed commands first, confirmations, evaluation set |
+| Model picks the wrong action | Value checks, confirmations, evaluation set |
 | Instructions hidden in messages or screens | Untrusted text never triggers tools without confirmation |
 | Anyone nearby can command the phone | Lock-state rules; speaker verification as later work |
 | Too slow in the emulator | Smaller model for development; test on a phone early |
