@@ -55,7 +55,7 @@ Verdict: **feasible as a prototype on the emulator. A daily-driver phone OS is a
 |---|---|---|
 | Voice loop on emulator | Good | Host microphone works but is off by default. |
 | On-device LLM | Good on a recent phone, unproven on emulator | The E2B model file is about 2.5 GB (Apache 2.0, not gated). Google reports 52 tokens/s on a high-end phone GPU. Expect CPU only and much slower in the emulator. |
-| Tool-calling accuracy | Medium, main risk | LiteRT-LM supports tool use. A small model alone is weak: one informal test had FunctionGemma right on 6 of 20 commands; fine-tuning raises benchmark scores a lot. Hence the fixed-command matcher and our own test set. |
+| Tool-calling accuracy | Medium, main risk | LiteRT-LM supports tool use. A small model alone is weak: one informal test had FunctionGemma right on 6 of 20 commands; fine-tuning raises benchmark scores a lot. Hence value checks, confirmations and our own test set. |
 | System control | Good with our own image | Several permissions are not available to ordinary apps (below). |
 | Third-party app control | Weak | AppFunctions only covers apps that adopt it, and its API is still changing. UI automation breaks when apps change. |
 | Always-on wake word | Demo only | Real phones use a DSP for this. Running on the main CPU drains battery, and the emulator cannot measure it. |
@@ -98,7 +98,7 @@ B relies on the AOSP emulator image accepting our system app and platform signat
 | Option | Comment |
 |---|---|
 | **Fixed commands + Gemma 4 E2B** | First proposal. Needs a transcript, so it was set aside. |
-| Fixed commands + FunctionGemma | Much lighter and faster, needs fine-tuning, little conversation. |
+| Fixed commands + FunctionGemma | Much lighter and faster, needs a transcript and fine-tuning, little conversation. |
 | **Gemma 4 E2B alone, audio in** | **Chosen.** As accurate as typed text in phase 0 host tests; every command depends on the model. |
 | Gemini Nano | Ships through Google's services, so not available on plain AOSP. |
 | Cloud model for hard requests | Better answers, but breaks the on-device goal. Left out unless you want it as opt-in. |
