@@ -1,6 +1,6 @@
 # Agent Focus OS: plan, feasibility and alternatives
 
-Status: **draft for review. No development starts until this is approved.**
+Status: **approved on 2026-12-24. Phase 0 is in progress; see [PHASE0.md](PHASE0.md).**
 Date: 2026-12-24
 
 ## 1. What we are building

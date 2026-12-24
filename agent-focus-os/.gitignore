@@ -1,0 +1,9 @@
+.gradle/
+build/
+local.properties
+keys/
+models/
+app/libs/
+results/
+__pycache__/
+.venv/
