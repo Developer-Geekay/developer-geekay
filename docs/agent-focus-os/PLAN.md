@@ -1,4 +1,4 @@
-# Agent Focus OS: plan, feasibility and alternatives
+# Hexa OS (working name): plan, feasibility and alternatives
 
 Status: **approved on 2026-12-24. Phase 0 is in progress; see [PHASE0.md](PHASE0.md).**
 Date: 2026-12-24
@@ -38,7 +38,7 @@ Mic -> Wake word / push-to-talk -> Voice activity detection
 
 | Layer | Proposed choice | Fallback |
 |---|---|---|
-| Wake word | sherpa-onnx keyword spotting | Push-to-talk |
+| Wake word | sherpa-onnx keyword spotting. The final OS name doubles as the trigger, so it must be easy and casual to say, and unlike "Alexa" | Push-to-talk |
 | Understanding and tool calls | Gemma 4 E2B on LiteRT-LM, fed audio directly (decided 2026-12-24) | Transcribe first with sherpa-onnx |
 | Checking the call | Code validates values (times, durations, contacts) and reads them back | none needed |
 | Text-to-speech | Kokoro through sherpa-onnx | Android TTS engine |

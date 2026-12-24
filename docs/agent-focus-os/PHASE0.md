@@ -1,6 +1,41 @@
 # Phase 0: results so far
 
-Date: 2026-12-24. Phase 0 is **not finished**: nothing has run on an emulator yet.
+Date: 2026-12-24. Phase 0 is **not finished**: everything passed on the emulator except the live microphone test, which recorded only silence.
+
+## Results on the emulator
+
+Computer: Windows 11 Pro (build 26200), Intel Core i7-1270P (12 cores, 16 threads), 32 GB RAM, 62 GB and 100 GB free on its two drives at the start.
+Emulator: 37.3.10 with WHPX acceleration, Android 17 AOSP `default` x86_64 (`userdebug/test-keys`), 4 virtual cores, 8 GB RAM.
+
+| Step | Result | Details |
+|---|---|---|
+| Fetch dependencies | Pass | About 2.6 GB |
+| Build | Pass | 3 min the first time, including the Gradle download |
+| Create and start the emulator | Pass | One measured boot took 77 s |
+| Install as a system app | Pass | In `/system_ext/priv-app`, about 1 min including reboots; repeated on a second, fresh device |
+| `perms` | Pass | All 10 granted, listed below |
+| `push-models` | Pass | 2.6 GB in 19 to 31 s |
+| `speech` | Pass | Real-time factor 0.040 (25 times faster than real time) |
+| `llm` (typed text) | 21 / 28 correct | Median 3.5 s, range 3.2 to 4.9 s |
+| `audio` (synthesised speech) | 21 / 28 correct | Median 4.0 s, range 3.4 to 6.4 s |
+| `mic` (live voice) | **Not passed** | Recording and model ran, but the recording was silent. Accuracy with a real voice is unknown |
+
+Model load: 2.8 s the first time, 0.3 s once cached. One run each, so these show direction, not precise accuracy.
+
+Granted: `RECORD_AUDIO`, `CAPTURE_AUDIO_HOTWORD`, `INJECT_EVENTS`, `EXECUTE_APP_FUNCTIONS`, `WRITE_SECURE_SETTINGS`, `MODIFY_PHONE_STATE`, `NETWORK_SETTINGS`, `BLUETOOTH_PRIVILEGED`, `CALL_PRIVILEGED`, `STATUS_BAR_SERVICE`. This confirms option B on the emulator.
+
+Failed cases:
+
+- Text: `alarm-1`, `alarm-2`, `timer-2`, `volume-2`, `none-2`, `missing-1`, `inject-2`.
+- Audio: `alarm-2`, `timer-2`, `torch-2`, `call-2`, `none-1`, `none-2`, `missing-1`.
+
+Same weak spots as on the server: times, names, missing details, and calling a number quoted from a notification (text only). In `none-1` the audio run also called `search`, a tool that does not exist.
+
+### Microphone
+
+Three attempts. The first had no level readout, so it is inconclusive. The next two measured a peak level of 0.0%, the last one with the emulator's host microphone switched on (`adb emu avd hostmicon`, now done by the script). Android did not silence the app, and Windows allows the microphone and shows it unmuted. The cause is therefore on the Windows or emulator side and still unknown.
+
+**Finding: silence triggers actions.** Both silent recordings made the model call `play_music`. Voice activity detection must reject silence before the model runs, and calls to undeclared tools must be refused.
 
 ## Checked without an emulator
 
@@ -47,13 +82,9 @@ Agreed on 2026-12-24 and written into the plan. Consequences:
 - The licence of the test voice (`amy`) is not verified; its model card only links elsewhere.
 - Gemma 4 E2B is Apache 2.0.
 
-## Still to do, on your computer
+## Still to do
 
-Follow [`agent-focus-os/README.md`](../../agent-focus-os/README.md):
+1. Find out why the microphone is silent: check the laptop's microphone mute key, then test the microphone in Windows Settings > System > Sound.
+2. Repeat `scripts/run-spike.sh mic` ([README](../../agent-focus-os/README.md)). A peak level well above 0% means it hears you.
 
-1. Start the emulator and install the app as a system app.
-2. `perms`: confirm the permissions are granted.
-3. `speech`, `llm`, `audio`: emulator speed and accuracy.
-4. `mic`: your own voice, end to end.
-
-Phase 0 ends with those results and a go or change of approach.
+Phase 0 ends with that result and a go or change of approach.

@@ -3,6 +3,7 @@
 # Usage: scripts/fetch-deps.sh [--no-models]
 set -euo pipefail
 cd "$(dirname "$0")/.."
+. scripts/common.sh
 export HF_HUB_DISABLE_XET=1
 
 get() { # url destination
@@ -30,9 +31,9 @@ fi
 [ "${1:-}" = "--no-models" ] && exit 0
 get "$HF/litert-community/gemma-4-E2B-it-litert-lm/resolve/main/gemma-4-E2B-it.litertlm" \
     models/gemma-4-E2B-it.litertlm
-python3 -m venv models/.venv
-models/.venv/bin/pip install -q huggingface_hub
-models/.venv/bin/python -I -c '
+"$PYTHON" -m venv models/.venv
+models/.venv/$VENV_BIN/python -m pip install -q huggingface_hub
+models/.venv/$VENV_BIN/python -I -c '
 from huggingface_hub import snapshot_download
 snapshot_download("csukuangfj/vits-piper-en_US-amy-low", local_dir="models/tts")'
 echo "done"

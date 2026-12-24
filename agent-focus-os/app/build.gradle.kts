@@ -3,11 +3,11 @@ plugins { id("com.android.application") }
 val platformKey = rootProject.file("keys/platform.p12") // made by scripts/fetch-deps.sh
 
 android {
-    namespace = "dev.focusos.agent"
+    namespace = "dev.hexaos.agent"
     compileSdk = 37
 
     defaultConfig {
-        applicationId = "dev.focusos.agent"
+        applicationId = "dev.hexaos.agent"
         minSdk = 36
         targetSdk = 37
         versionCode = 1

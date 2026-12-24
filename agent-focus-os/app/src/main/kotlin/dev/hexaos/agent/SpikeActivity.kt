@@ -1,4 +1,4 @@
-package dev.focusos.agent
+package dev.hexaos.agent
 
 import android.Manifest
 import android.app.Activity
@@ -17,7 +17,7 @@ import java.util.concurrent.Executors
 
 /**
  * Phase 0 test bench, driven from adb:
- *   am start -n dev.focusos.agent/.SpikeActivity --es run perms|speech|llm|audio|mic
+ *   am start -n dev.hexaos.agent/.SpikeActivity --es run perms|speech|llm|audio|mic
  * Results go to logcat (tag AgentSpike) and the screen.
  */
 class SpikeActivity : Activity() {
@@ -76,8 +76,8 @@ class SpikeActivity : Activity() {
                     }
                     val wav = File(cacheDir, "mic.wav")
                     log("speak now (5 s)")
-                    Mic.record(5, wav)
-                    log("thinking")
+                    val peak = Mic.record(5, wav)
+                    log("thinking (peak level %.1f%%)".format(peak))
                     log(llm.describe(llm.ask(Contents.of(Content.AudioFile(wav.absolutePath)))))
                     wav.delete()
                 }

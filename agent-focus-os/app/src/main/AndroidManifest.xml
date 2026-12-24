@@ -16,7 +16,7 @@
     <uses-permission android:name="android.permission.STATUS_BAR_SERVICE" />
 
     <application
-        android:label="Focus Agent"
+        android:label="Hexa Agent"
         android:theme="@android:style/Theme.DeviceDefault.NoActionBar">
         <activity
             android:name=".SpikeActivity"

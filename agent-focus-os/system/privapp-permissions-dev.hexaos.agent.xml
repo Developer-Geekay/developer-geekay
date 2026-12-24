@@ -1,6 +1,6 @@
 <?xml version="1.0" encoding="utf-8"?>
 <permissions>
-    <privapp-permissions package="dev.focusos.agent">
+    <privapp-permissions package="dev.hexaos.agent">
         <permission name="android.permission.CAPTURE_AUDIO_HOTWORD" />
         <permission name="android.permission.EXECUTE_APP_FUNCTIONS" />
         <permission name="android.permission.WRITE_SECURE_SETTINGS" />

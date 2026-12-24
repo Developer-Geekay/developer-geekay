@@ -4,5 +4,5 @@ pluginManagement {
 dependencyResolutionManagement {
     repositories { google(); mavenCentral() }
 }
-rootProject.name = "agent-focus-os"
+rootProject.name = "hexa-os"
 include(":app")

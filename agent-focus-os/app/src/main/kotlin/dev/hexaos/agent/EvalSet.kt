@@ -1,4 +1,4 @@
-package dev.focusos.agent
+package dev.hexaos.agent
 
 import android.content.res.AssetManager
 import org.json.JSONObject

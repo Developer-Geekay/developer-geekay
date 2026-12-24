@@ -1,4 +1,4 @@
-package dev.focusos.agent
+package dev.hexaos.agent
 
 import android.os.SystemClock
 import com.google.ai.edge.litertlm.Backend
