@@ -55,7 +55,7 @@ Verdict: **feasible as a prototype on the emulator. A daily-driver phone OS is a
 | Area | Rating | Notes |
 |---|---|---|
 | Voice loop on emulator | Good | Host microphone works but is off by default. |
-| On-device LLM | Good on a recent phone, unproven on emulator | E2B is about 2.6 GB. Google reports 52 tokens/s on a high-end phone GPU. Expect CPU only and much slower in the emulator. |
+| On-device LLM | Good on a recent phone, unproven on emulator | The E2B model file is about 2.5 GB (Apache 2.0, not gated). Google reports 52 tokens/s on a high-end phone GPU. Expect CPU only and much slower in the emulator. |
 | Tool-calling accuracy | Medium, main risk | LiteRT-LM supports tool use. A small model alone is weak: one informal test had FunctionGemma right on 6 of 20 commands; fine-tuning raises benchmark scores a lot. Hence the fixed-command matcher and our own test set. |
 | System control | Good with our own image | Several permissions are not available to ordinary apps (below). |
 | Third-party app control | Weak | AppFunctions only covers apps that adopt it, and its API is still changing. UI automation breaks when apps change. |
@@ -63,11 +63,13 @@ Verdict: **feasible as a prototype on the emulator. A daily-driver phone OS is a
 | Calls and SMS | Simulated only | The emulator can fake them; real telephony needs hardware. |
 | Latency | Unknown until measured | Target on a real device: under 1 s for fixed commands, under 3 s for model requests. |
 
-Permission levels, read from the public `platform_frameworks_base` mirror (to be re-checked against the release we build):
+Permission levels, read from `frameworks/base` on the `android17-release` branch:
 
-- `EXECUTE_APP_FUNCTIONS`: `internal|role`, so the agent must hold a role that grants it.
+- `EXECUTE_APP_FUNCTIONS`: depends on a feature flag, either `normal` or `internal|privileged`. When it is `normal`, access is likely controlled by a separate per-app grant; phase 0 confirms how.
 - `CAPTURE_AUDIO_HOTWORD`: `signature|privileged|role`.
 - `INJECT_EVENTS`: `signature`, so it needs the platform key.
+
+Plain AOSP (`default`) emulator images are published for Android 15, 16, 17 and 17 QPR2 (API 37.2), for x86_64 and arm64. Proposed target: Android 17.
 
 ### Build machine
 
@@ -76,7 +78,7 @@ Permission levels, read from the public `platform_frameworks_base` mirror (to be
 | Agent app plus emulator | A computer with hardware virtualisation; 16 GB RAM is the practical floor, 32 GB comfortable, with an 8 GB virtual device. These are estimates. |
 | Full AOSP build | 64 GB RAM and 400 GB free disk (Google's guidance), 64-bit Linux. |
 
-The cloud session used for this plan has 4 CPUs, 15 GB RAM and no KVM. It cannot run the emulator at usable speed or build AOSP. It can write code and run plain unit tests; building the APK there also needs `dl.google.com` to be allowed. Emulator testing happens on your computer or a rented server.
+The cloud session used for this plan has 4 CPUs, 15 GB RAM and no KVM. It cannot run the emulator at usable speed or build AOSP. It can write code and run plain unit tests; it can also download the Android SDK to build the APK. Emulator testing happens on your computer or a rented server.
 
 ## 4. Alternatives
 
@@ -158,4 +160,4 @@ Each phase ends with a demo and your go-ahead for the next.
 - [openWakeWord model licence](https://huggingface.co/davidscripka/openwakeword)
 - [Emulator extended controls](https://developer.android.com/studio/run/emulator-extended-controls)
 
-These figures come from search summaries of the pages; phase 0 re-checks the ones that affect design.
+Model file size and licence, permission levels and emulator image availability were checked against Hugging Face, AOSP source and Google's SDK repository. The other figures come from search summaries of the pages above; phase 0 re-checks the ones that affect design.
